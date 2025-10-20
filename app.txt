@@ -1,0 +1,37 @@
+# app.py
+import streamlit as st
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import joblib
+from sklearn.metrics import classification_report, confusion_matrix
+
+st.set_page_config(page_title="ML Educación", layout="wide")
+
+st.title("📊 Sistema de Machine Learning - Predicción de Aprobados")
+
+# --- Cargar resultados ---
+results = pd.read_csv("results_summary.csv")
+y_test = joblib.load("y_test.pkl")
+y_pred = joblib.load("y_pred.pkl")
+best_model_name = joblib.load("best_model.pkl")
+
+# --- Mostrar resumen ---
+st.subheader("Resumen de métricas (Test y Cross Validation)")
+st.dataframe(results)
+
+# --- Reporte de clasificación ---
+st.subheader("Reporte de Clasificación (Mejor Modelo)")
+report = classification_report(y_test, y_pred, target_names=["No Pasa", "Pasa"], output_dict=True)
+st.dataframe(pd.DataFrame(report).transpose())
+
+# --- Matriz de confusión ---
+st.subheader("Matriz de Confusión")
+cm = confusion_matrix(y_test, y_pred)
+fig, ax = plt.subplots()
+sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", xticklabels=["No Pasa", "Pasa"], yticklabels=["No Pasa", "Pasa"])
+plt.xlabel("Predicción")
+plt.ylabel("Real")
+st.pyplot(fig)
+
+st.success(f"✅ El mejor modelo según F1-Score fue: **{best_model_name}**")
